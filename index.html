@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2A3D">
+<link rel="manifest" href="manifest.webmanifest">
+<title>إنذار الطقس</title>
+<style>
+:root{
+  --bg:#EDF1F4; --surface:#FFFFFF; --ink:#13232F; --muted:#5A6B78; --line:#D5DDE3;
+  --head:#0F2A3D; --head-ink:#FFFFFF;
+  --l1:#E0A800; --l2:#E8590C; --l3:#C21F2B;
+  --l1-bg:#FFF6D6; --l2-bg:#FFE9DC; --l3-bg:#FCE1E3;
+  --ok:#2E7D4F; --accent:#0F2A3D;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0C1419; --surface:#16222B; --ink:#EAF0F4; --muted:#9AAAB6; --line:#27363F;
+    --head:#0A1A25; --head-ink:#FFFFFF;
+    --l1-bg:#3A3210; --l2-bg:#3D2414; --l3-bg:#40181C; --accent:#6CB4E4;
+  }
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;line-height:1.7;font-size:16px;-webkit-text-size-adjust:100%}
+header{background:var(--head);color:var(--head-ink);padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+header h1{font-size:22px;font-weight:700;line-height:1.3}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px;opacity:.92}
+.dot{width:9px;height:9px;border-radius:50%;background:#7BD88F;flex:none}
+.dot.off{background:#F2B94B}
+main{max-width:640px;margin:0 auto;padding:14px 14px 170px}
+.notice{background:var(--l1-bg);border:1px solid var(--l1);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.stale{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--muted);margin-bottom:12px}
+h2.sec{font-size:15px;color:var(--muted);font-weight:600;margin:18px 4px 8px}
+.alert{background:var(--surface);border-radius:12px;margin-bottom:12px;border:1px solid var(--line);border-inline-start:8px solid var(--c);overflow:hidden}
+.alert .top{background:var(--cb);padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.alert .lvl{font-weight:700;font-size:16px}
+.alert .hz{font-size:14px;color:var(--muted)}
+.alert .body{padding:10px 14px 12px}
+.alert h3{font-size:18px;line-height:1.5;margin-bottom:4px}
+.row{font-size:15px;margin-top:6px}
+.row b{font-weight:600}
+.act{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--cb);font-size:16px;font-weight:600}
+.meta{font-size:13px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.l1{--c:var(--l1);--cb:var(--l1-bg)} .l2{--c:var(--l2);--cb:var(--l2-bg)} .l3{--c:var(--l3);--cb:var(--l3-bg)}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.day{flex:1 1 74px;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:8px;padding:5px 2px;text-align:center;font-size:13px;line-height:1.5;background:var(--bg)}
+.day b{display:block;font-weight:700;font-size:14px}
+.d0{--c:var(--ok)} .d1{--c:var(--l1)} .d2{--c:var(--l2)} .d3{--c:var(--l3)}
+.tips{background:var(--surface);border:1px solid var(--line);border-inline-start:6px solid var(--accent);border-radius:12px;padding:10px 14px 12px;margin-bottom:12px}
+.outlook p{font-size:16px;line-height:1.9;margin-top:6px}
+.tips ul{margin:6px 0 0;padding-inline-start:20px}
+.tips li{font-size:15px;line-height:1.8;margin-bottom:4px}
+.tips .src{font-size:13px;color:var(--muted)}
+.expired{opacity:.6}
+.empty{text-align:center;padding:34px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.empty .big{font-size:20px;font-weight:700;color:var(--ok);margin-bottom:4px}
+.local{font-size:12px;border:1px solid var(--muted);border-radius:6px;padding:0 6px;color:var(--muted)}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;gap:10px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--head);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.link{background:none;border:0;color:var(--l3);font-size:13px;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4C9AFF;outline-offset:2px}
+.enable{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px}
+.enable .btn{padding:8px 16px;box-shadow:none;white-space:nowrap}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{flex:1;background:none;border:0;border-top:4px solid transparent;padding:12px 0;font-weight:600;color:var(--muted);font-size:16px}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-top-color:var(--accent)}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--l2);color:#fff;font-size:13px;margin-inline-start:6px}
+.lesson{display:block;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;color:var(--ink)}
+.lesson h3{font-size:17px;line-height:1.5;margin-bottom:2px}
+.lesson p{font-size:14px;color:var(--muted)}
+.lesson .m{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
+.tag-new{background:var(--accent);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:600}
+.tag-read{color:var(--ok);font-weight:600}
+dialog.reader{width:100vw;max-width:640px;height:100vh;height:100dvh;max-height:none;border-radius:0}
+.reader .bar{position:sticky;top:0;background:var(--head);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:12px}
+.reader .bar button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:600}
+.reader .bar span{font-size:14px;opacity:.9}
+.reader .art{padding:16px 18px 40px}
+.reader h2{font-size:22px;line-height:1.5;margin-bottom:4px}
+.reader h4{font-size:17px;margin:18px 0 4px}
+.reader p{margin-top:8px;font-size:17px;line-height:1.9}
+.reader ul{margin:8px 0 0;padding-inline-start:22px}
+.reader li{font-size:17px;line-height:1.9;margin-bottom:4px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+form{padding:18px}
+form h2{font-size:19px;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btns .btn{flex:1;box-shadow:none;border-radius:10px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>إنذار الطقس</h1>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">...</span></div>
+</header>
+<main id="main"></main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tabAlerts" aria-selected="true">الإنذارات</button>
+  <button role="tab" id="tabLessons" aria-selected="false">الدروس</button>
+</nav>
+
+<div class="fab">
+  <button class="btn" id="refreshBtn">تحديث</button>
+  <button class="btn sec" id="addBtn">إضافة إنذار (تجريبي)</button>
+</div>
+
+<dialog id="ldlg" class="reader">
+  <div class="bar"><button id="lClose" type="button">رجوع</button><span id="lCat"></span></div>
+  <div class="art" id="lBody"></div>
+</dialog>
+
+<dialog id="dlg">
+  <form id="f" method="dialog" onsubmit="return false">
+    <h2>إضافة إنذار على هذا الجهاز</h2>
+    <label for="fLevel">درجة الخطورة</label>
+    <select id="fLevel">
+      <option value="1">أصفر: خطورة معتدلة، كن مستعداً</option>
+      <option value="2">برتقالي: خطورة عالية، اتخذ إجراءً</option>
+      <option value="3">أحمر: خطورة عالية جداً، اتخذ التدابير القصوى</option>
+    </select>
+    <label for="fHazard">نوع الخطر</label>
+    <select id="fHazard">
+      <option>أمطار غزيرة</option><option>فيضانات</option><option>عاصفة غبارية</option>
+      <option>رياح شديدة</option><option>موجة حارة</option><option>صواعق</option><option>أخرى</option>
+    </select>
+    <label for="fTitle">عنوان الإنذار</label>
+    <input id="fTitle" required>
+    <label for="fAreas">المناطق المتأثرة</label>
+    <input id="fAreas" required>
+    <label for="fAction">ماذا يفعل الناس؟</label>
+    <textarea id="fAction" required></textarea>
+    <label for="fHours">مدة الصلاحية (بالساعات)</label>
+    <input id="fHours" type="number" min="1" max="168" value="24">
+    <p class="hint">يُحفظ هذا الإنذار على هذا الهاتف فقط. الإنذارات الرسمية تأتي من ملف الهيئة.</p>
+    <div class="btns">
+      <button class="btn" id="saveBtn" type="button">حفظ</button>
+      <button class="btn sec" id="cancelBtn" type="button">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="firebase-config.js"></script>
+<script>
+/* ============ الإعدادات ============
+   عند توفر بيانات الهيئة، غيّر هذا الرابط إلى رابط ملف الإنذارات (JSON أو API) */
+const ALERTS_URL = "alerts.json";
+const LESSONS_URL = "lessons.json";
+
+const LEVELS = {1:"كن مستعداً", 2:"اتخذ إجراءً", 3:"اتخذ التدابير القصوى"};
+const LEVEL_NAMES = {1:"إنذار أصفر", 2:"إنذار برتقالي", 3:"إنذار أحمر"};
+const DAY_WORD = ["أخضر","أصفر","برتقالي","أحمر"];
+
+/* ============ التخزين المحلي (مع بديل عند عدم توفره) ============ */
+const mem = {};
+const store = {
+  get(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return mem[k] ?? null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ mem[k] = v; } }
+};
+
+const $ = id => document.getElementById(id);
+const fmt = d => new Intl.DateTimeFormat("ar-EG-u-nu-latn",{dateStyle:"medium",timeStyle:"short"}).format(new Date(d));
+const el = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; if(text!==undefined) n.textContent = text; return n; };
+
+function ago(d){
+  const m = Math.round((Date.now() - new Date(d).getTime())/60000);
+  if(m < 1) return "الآن";
+  if(m < 60) return `قبل ${m} دقيقة`;
+  const h = Math.round(m/60);
+  if(h < 24) return `قبل ${h} ساعة`;
+  return `قبل ${Math.round(h/24)} يوم`;
+}
+
+/* ============ البيانات ============ */
+let remote = store.get("remote") || { updated:null, sample:false, alerts:[] };
+let locals = store.get("locals") || [];
+let lessonsData = store.get("lessons") || { updated:null, reviewed:true, lessons:[] };
+let readIds = store.get("read") || [];
+let tab = "alerts";
+
+async function refresh(){
+  $("refreshBtn").disabled = true;
+  try{
+    const r = await fetch(ALERTS_URL + "?t=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error("bad status");
+    const data = await r.json();
+    remote = { updated: data.updated || new Date().toISOString(), fetchedAt: new Date().toISOString(), sample: !!data.sample, alerts: data.alerts || [], tips: data.tips || null, outlook: data.outlook || null };
+    store.set("remote", remote);
+    await notifyNew();
+  }catch(e){ /* بدون إنترنت: نبقى على آخر نسخة محفوظة */ }
+  try{
+    const r2 = await fetch(LESSONS_URL + "?t=" + Date.now(), {cache:"no-store"});
+    if(r2.ok){
+      const d2 = await r2.json();
+      lessonsData = { updated: d2.updated || new Date().toISOString(), reviewed: d2.reviewed !== false, lessons: d2.lessons || [] };
+      store.set("lessons", lessonsData);
+    }
+  }catch(e){}
+  $("refreshBtn").disabled = false;
+  render();
+}
+
+function updateStatus(){
+  const on = navigator.onLine;
+  $("dot").className = "dot" + (on ? "" : " off");
+  const last = remote.fetchedAt || remote.updated;
+  const t = last ? ` · آخر تحديث ${ago(last)}` : "";
+  $("statusTxt").textContent = (on ? "متصل" : "بدون إنترنت: تُعرض آخر إنذارات محفوظة") + t;
+}
+
+/* ============ التنبيهات ============ */
+const CACHE_NAME = "enzar-v4";
+async function getSeen(){
+  try{ const c = await caches.open(CACHE_NAME); const r = await c.match("seen-ids"); return r ? await r.json() : null; }catch(e){ return null; }
+}
+async function setSeen(ids){
+  try{ const c = await caches.open(CACHE_NAME); await c.put("seen-ids", new Response(JSON.stringify(ids))); }catch(e){}
+}
+async function showAlert(a){
+  const lvl = [1,2,3].includes(+a.level) ? +a.level : 1;
+  const opts = {
+    body: `${a.areas || ""}\n${a.action || ""}`,
+    tag: a.id, dir: "rtl", lang: "ar", vibrate: [200,100,200],
+    requireInteraction: lvl === 3, data: { url: "./" }
+  };
+  const title = `${remote.sample ? "تجريبي: " : ""}${LEVEL_NAMES[lvl]}: ${a.title || ""}`;
+  const reg = await navigator.serviceWorker.getRegistration();
+  if(reg) await reg.showNotification(title, opts); else new Notification(title, opts);
+}
+async function notifyNew(){
+  const now = Date.now();
+  const active = remote.alerts.filter(a => new Date(a.expires).getTime() > now);
+  const seen = await getSeen();
+  const fresh = seen === null ? [] : active.filter(a => !seen.includes(a.id));
+  await setSeen([...(seen || []), ...fresh.map(a => a.id), ...(seen === null ? active.map(a => a.id) : [])]);
+  if("Notification" in window && Notification.permission === "granted"){
+    for(const a of fresh) await showAlert(a);
+  }
+}
+async function enableNotifications(){
+  if(!("Notification" in window)){ alert("هذا المتصفح لا يدعم التنبيهات."); return; }
+  const p = await Notification.requestPermission();
+  if(p === "granted"){
+    registerPush();
+    try{
+      const reg = await navigator.serviceWorker.ready;
+      if(reg.periodicSync) await reg.periodicSync.register("check-alerts", { minInterval: 60*60*1000 });
+      await reg.showNotification("التنبيهات مفعّلة", { body: "سيصلك إشعار عند صدور إنذار جديد.", dir:"rtl", lang:"ar" });
+    }catch(e){}
+  }
+  render();
+}
+
+/* ============ إشعارات الدفع (Firebase) ============ */
+async function registerPush(){
+  const cfg = window.FIREBASE_CONFIG;
+  if(!cfg || !cfg.apiKey || cfg.apiKey.startsWith("YOUR_")) return;   // لم يُضبط Firebase بعد
+  if(!navigator.onLine || !("Notification" in window) || Notification.permission !== "granted") return;
+  try{
+    const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    const [{initializeApp},{getMessaging,getToken},{getFirestore,doc,setDoc,serverTimestamp}] = await Promise.all([
+      import(base+"firebase-app.js"), import(base+"firebase-messaging.js"), import(base+"firebase-firestore.js")
+    ]);
+    const app = initializeApp(cfg);
+    const reg = await navigator.serviceWorker.ready;
+    const token = await getToken(getMessaging(app), { vapidKey: window.VAPID_KEY, serviceWorkerRegistration: reg });
+    if(!token || store.get("pushToken") === token) return;
+    await setDoc(doc(getFirestore(app), "tokens", token), { token, createdAt: serverTimestamp() });
+    store.set("pushToken", token);
+  }catch(e){ console.warn("push registration failed", e); }
+}
+
+/* ============ العرض ============ */
+function card(a, expired){
+  const lvl = [1,2,3].includes(+a.level) ? +a.level : 1;
+  const c = el("article", `alert l${lvl}` + (expired ? " expired" : ""));
+  const top = el("div","top");
+  top.append(el("span","lvl", LEVEL_NAMES[lvl] + ": " + LEVELS[lvl]), el("span","hz", a.hazard || ""));
+  const body = el("div","body");
+  body.append(el("h3","", a.title || ""));
+  const r = el("div","row"); r.append(el("b","","المناطق: "), document.createTextNode(a.areas || "")); body.append(r);
+  if(Array.isArray(a.days) && a.days.length){
+    const strip = el("div","days");
+    a.days.forEach(d => {
+      const lv = [0,1,2,3].includes(+d.level) ? +d.level : 0;
+      const box = el("div","day d"+lv);
+      box.append(el("span","",d.label || ""), el("b","",DAY_WORD[lv]));
+      strip.append(box);
+    });
+    body.append(strip);
+  }
+  if(a.action) body.append(el("div","act", a.action));
+  const meta = el("div","meta");
+  meta.append(el("span","", `صدر ${fmt(a.issued)} (${ago(a.issued)})`));
+  meta.append(el("span","", (expired ? "انتهى " : "ينتهي ") + fmt(a.expires)));
+  body.append(meta);
+  if(a._local){
+    const row = el("div","meta"); row.append(el("span","local","محفوظ على هذا الجهاز"));
+    const del = el("button","link","حذف"); del.onclick = () => { locals = locals.filter(x => x.id !== a.id); store.set("locals", locals); render(); };
+    row.append(del); body.append(row);
+  }
+  c.append(top, body);
+  return c;
+}
+
+function setTab(t){
+  tab = t;
+  $("tabAlerts").setAttribute("aria-selected", t === "alerts");
+  $("tabLessons").setAttribute("aria-selected", t === "lessons");
+  window.scrollTo(0,0);
+  render();
+}
+$("tabAlerts").onclick = () => setTab("alerts");
+$("tabLessons").onclick = () => setTab("lessons");
+
+function openLesson(l){
+  if(!readIds.includes(l.id)){ readIds.push(l.id); store.set("read", readIds); }
+  $("lCat").textContent = `${l.category || ""} · ${l.minutes || 2} دقائق قراءة`;
+  const art = $("lBody"); art.replaceChildren();
+  art.append(el("h2","",l.title || ""));
+  (l.body || []).forEach(b => {
+    if(b.h) art.append(el("h4","",b.h));
+    if(b.p) art.append(el("p","",b.p));
+    if(b.ul){ const ul = el("ul"); b.ul.forEach(i => ul.append(el("li","",i))); art.append(ul); }
+  });
+  $("ldlg").showModal();
+  $("ldlg").scrollTop = 0;
+  render();
+}
+$("lClose").onclick = () => $("ldlg").close();
+
+function renderTips(main){
+  const t = remote.tips;
+  if(!t || !Array.isArray(t.items) || !t.items.length) return;
+  const age = (Date.now() - new Date((t.date || remote.updated) + (String(t.date||"").length === 10 ? "T12:00:00+02:00" : "")).getTime()) / 86400000;
+  if(age > 4) return;                                   // نصائح قديمة: لا تُعرض
+  main.append(el("h2","sec","نصائح الطقس اليوم"));
+  const box = el("div","tips");
+  const ul = el("ul"); t.items.forEach(i => ul.append(el("li","",i))); box.append(ul);
+  box.append(el("div","src","من نشرة الهيئة · " + fmt((t.date && t.date.length === 10) ? t.date + "T12:00:00+02:00" : (t.date || remote.updated))));
+  main.append(box);
+}
+
+function renderOutlook(main){
+  const o = remote.outlook;
+  if(!o || !o.text) return;
+  if((Date.now() - new Date(o.issued || remote.updated).getTime()) / 86400000 > 4) return;   // فقرة قديمة: لا تُعرض
+  main.append(el("h2","sec","حالة الطقس العامة"));
+  const box = el("div","tips outlook");
+  o.text.split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(line => box.append(el("p","",line)));
+  box.append(el("div","src", (o.forecaster ? "المناوب: " + o.forecaster + " · " : "") + fmt(o.issued || remote.updated)));
+  main.append(box);
+}
+
+function renderLessons(main){
+  renderTips(main);
+  const list = lessonsData.lessons;
+  if(!lessonsData.reviewed) main.append(el("div","notice","محتوى مبدئي قيد المراجعة من الجهة المختصة."));
+  if(!list.length){
+    const e = el("div","empty");
+    e.append(el("div","big","لا توجد دروس بعد"), el("div","","اتصل بالإنترنت واضغط تحديث لتحميل الدروس."));
+    main.append(e); return;
+  }
+  const cats = [...new Set(list.map(l => l.category || "عام"))];
+  cats.forEach(c => {
+    main.append(el("h2","sec",c));
+    list.filter(l => (l.category || "عام") === c).forEach(l => {
+      const b = el("button","lesson");
+      b.append(el("h3","",l.title), el("p","",l.summary || ""));
+      const m = el("div","m");
+      m.append(el("span","",`${l.minutes || 2} دقائق`));
+      m.append(readIds.includes(l.id) ? el("span","tag-read","تمت القراءة") : el("span","tag-new","جديد"));
+      b.append(m);
+      b.onclick = () => openLesson(l);
+      main.append(b);
+    });
+  });
+}
+
+function render(){
+  const unread = lessonsData.lessons.filter(l => !readIds.includes(l.id)).length;
+  $("tabLessons").replaceChildren(document.createTextNode("الدروس"));
+  if(unread) $("tabLessons").append(el("span","badge",String(unread)));
+  $("addBtn").hidden = tab !== "alerts";
+  const main = $("main"); main.replaceChildren();
+  if(tab === "lessons"){ renderLessons(main); updateStatus(); return; }
+  if(remote.sample) main.append(el("div","notice","بيانات تجريبية: هذه الإنذارات للتجربة فقط وليست إنذارات حقيقية."));
+  if("Notification" in window && Notification.permission === "default"){
+    const b = el("div","enable");
+    b.append(el("span","","فعّل التنبيهات ليصلك الإنذار الجديد فور تحديثه."));
+    const bt = el("button","btn","تفعيل"); bt.onclick = enableNotifications; b.append(bt);
+    main.append(b);
+  }else if("Notification" in window && Notification.permission === "denied"){
+    main.append(el("div","stale","التنبيهات محظورة. لتفعيلها: إعدادات المتصفح ثم إعدادات الموقع ثم الإشعارات."));
+  }
+  if(!navigator.onLine && remote.updated){
+    main.append(el("div","stale",`الإنذارات المعروضة آخر ما حُفظ على هاتفك (${fmt(remote.fetchedAt || remote.updated)}). قد توجد إنذارات أحدث. اتصل بالإنترنت للتحديث.`));
+  }
+  const all = [...remote.alerts, ...locals.map(x => ({...x, _local:true}))]
+    .sort((a,b) => (b.level - a.level) || (new Date(b.issued) - new Date(a.issued)));
+  const now = Date.now();
+  const active = all.filter(a => new Date(a.expires).getTime() > now);
+  const old = all.filter(a => new Date(a.expires).getTime() <= now);
+
+  if(active.length){
+    main.append(el("h2","sec",`إنذارات سارية (${active.length})`));
+    active.forEach(a => main.append(card(a,false)));
+  }else{
+    const e = el("div","empty");
+    e.append(el("div","big","لا توجد إنذارات سارية"), el("div","", remote.updated ? "لا تغيّرات خطيرة في آخر تحديث." : "لم يُحمَّل أي تحديث بعد. اضغط تحديث وأنت متصل بالإنترنت."));
+    main.append(e);
+  }
+  renderOutlook(main);
+  if(old.length){
+    main.append(el("h2","sec","إنذارات منتهية"));
+    old.slice(0,10).forEach(a => main.append(card(a,true)));
+  }
+  updateStatus();
+}
+
+/* ============ إضافة إنذار محلي ============ */
+$("addBtn").onclick = () => $("dlg").showModal();
+$("cancelBtn").onclick = () => $("dlg").close();
+$("saveBtn").onclick = () => {
+  const title = $("fTitle").value.trim(), areas = $("fAreas").value.trim(), action = $("fAction").value.trim();
+  if(!title || !areas || !action){ alert("أكمل العنوان والمناطق والإجراء المطلوب."); return; }
+  const hours = Math.min(168, Math.max(1, +$("fHours").value || 24));
+  const now = new Date();
+  locals.push({ id:"L"+now.getTime(), level:+$("fLevel").value, hazard:$("fHazard").value, title, areas, action,
+    issued: now.toISOString(), expires: new Date(now.getTime()+hours*3600000).toISOString() });
+  store.set("locals", locals);
+  ["fTitle","fAreas","fAction"].forEach(i => $(i).value = "");
+  $("dlg").close(); render();
+};
+
+$("refreshBtn").onclick = refresh;
+addEventListener("online", refresh);
+addEventListener("offline", render);
+setInterval(render, 60000);
+
+render();
+refresh().then(registerPush);
+if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.type === "refresh") refresh(); });
+if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
