@@ -23,7 +23,15 @@
 }
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;line-height:1.7;font-size:16px;-webkit-text-size-adjust:100%}
-header{background:var(--head);color:var(--head-ink);padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+header{background:var(--head);color:var(--head-ink);padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hbtns{display:flex;gap:8px;flex:none}
+.about p{margin-top:8px;font-size:16px;line-height:1.8}
+.about dt{font-size:13px;color:var(--muted);margin-top:12px}
+.about dd{margin:0;font-size:17px;font-weight:600}
+.about .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.about .links a{display:inline-block;background:var(--head);color:#fff;text-decoration:none;border-radius:10px;padding:8px 16px;font-weight:600;font-size:15px}
+.about .warn{background:var(--l1-bg);border:1px solid var(--l1);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:14px}
+.lang{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:700;font-size:15px;white-space:nowrap}
 header h1{font-size:22px;font-weight:700;line-height:1.3}
 .status{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px;opacity:.92}
 .dot{width:9px;height:9px;border-radius:50%;background:#7BD88F;flex:none}
@@ -99,68 +107,142 @@ textarea{min-height:70px;resize:vertical}
 </head>
 <body>
 <header>
-  <h1>إنذار الطقس</h1>
-  <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">...</span></div>
+  <div>
+    <h1 data-i18n="appTitle"></h1>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">...</span></div>
+  </div>
+  <div class="hbtns"><button class="lang" id="aboutBtn" type="button" data-i18n="about"></button><button class="lang" id="langBtn" type="button"></button></div>
 </header>
 <main id="main"></main>
 
 <nav class="tabs" role="tablist">
-  <button role="tab" id="tabAlerts" aria-selected="true">الإنذارات</button>
-  <button role="tab" id="tabLessons" aria-selected="false">الدروس</button>
+  <button role="tab" id="tabAlerts" aria-selected="true" data-i18n="tabAlerts"></button>
+  <button role="tab" id="tabLessons" aria-selected="false"></button>
 </nav>
 
 <div class="fab">
-  <button class="btn" id="refreshBtn">تحديث</button>
-  <button class="btn sec" id="addBtn">إضافة إنذار (تجريبي)</button>
+  <button class="btn" id="refreshBtn" data-i18n="refresh"></button>
+  <button class="btn sec" id="addBtn" data-i18n="add"></button>
 </div>
 
+<dialog id="adlg" class="reader about">
+  <div class="bar"><button id="aClose" type="button" data-i18n="back"></button><span data-i18n="about"></span></div>
+  <div class="art" id="aBody"></div>
+</dialog>
+
 <dialog id="ldlg" class="reader">
-  <div class="bar"><button id="lClose" type="button">رجوع</button><span id="lCat"></span></div>
+  <div class="bar"><button id="lClose" type="button" data-i18n="back"></button><span id="lCat"></span></div>
   <div class="art" id="lBody"></div>
 </dialog>
 
 <dialog id="dlg">
   <form id="f" method="dialog" onsubmit="return false">
-    <h2>إضافة إنذار على هذا الجهاز</h2>
-    <label for="fLevel">درجة الخطورة</label>
-    <select id="fLevel">
-      <option value="1">أصفر: خطورة معتدلة، كن مستعداً</option>
-      <option value="2">برتقالي: خطورة عالية، اتخذ إجراءً</option>
-      <option value="3">أحمر: خطورة عالية جداً، اتخذ التدابير القصوى</option>
-    </select>
-    <label for="fHazard">نوع الخطر</label>
-    <select id="fHazard">
-      <option>أمطار غزيرة</option><option>فيضانات</option><option>عاصفة غبارية</option>
-      <option>رياح شديدة</option><option>موجة حارة</option><option>صواعق</option><option>أخرى</option>
-    </select>
-    <label for="fTitle">عنوان الإنذار</label>
+    <h2 data-i18n="formTitle"></h2>
+    <label for="fLevel" data-i18n="fLevel"></label>
+    <select id="fLevel"></select>
+    <label for="fHazard" data-i18n="fHazard"></label>
+    <select id="fHazard"></select>
+    <label for="fTitle" data-i18n="fTitle"></label>
     <input id="fTitle" required>
-    <label for="fAreas">المناطق المتأثرة</label>
+    <label for="fAreas" data-i18n="fAreas"></label>
     <input id="fAreas" required>
-    <label for="fAction">ماذا يفعل الناس؟</label>
+    <label for="fAction" data-i18n="fAction"></label>
     <textarea id="fAction" required></textarea>
-    <label for="fHours">مدة الصلاحية (بالساعات)</label>
+    <label for="fHours" data-i18n="fHours"></label>
     <input id="fHours" type="number" min="1" max="168" value="24">
-    <p class="hint">يُحفظ هذا الإنذار على هذا الهاتف فقط. الإنذارات الرسمية تأتي من ملف الهيئة.</p>
+    <p class="hint" data-i18n="formHint"></p>
     <div class="btns">
-      <button class="btn" id="saveBtn" type="button">حفظ</button>
-      <button class="btn sec" id="cancelBtn" type="button">إلغاء</button>
+      <button class="btn" id="saveBtn" type="button" data-i18n="save"></button>
+      <button class="btn sec" id="cancelBtn" type="button" data-i18n="cancel"></button>
     </div>
   </form>
 </dialog>
 
 <script src="firebase-config.js"></script>
 <script>
-/* ============ الإعدادات ============
-   عند توفر بيانات الهيئة، غيّر هذا الرابط إلى رابط ملف الإنذارات (JSON أو API) */
+/* ============ الإعدادات / Settings ============
+   عند توفر بيانات الهيئة، غيّر هذا الرابط إلى رابط ملف الإنذارات
+   When the Authority's data is ready, point this to the alerts file */
 const ALERTS_URL = "alerts.json";
 const LESSONS_URL = "lessons.json";
 
-const LEVELS = {1:"كن مستعداً", 2:"اتخذ إجراءً", 3:"اتخذ التدابير القصوى"};
-const LEVEL_NAMES = {1:"إنذار أصفر", 2:"إنذار برتقالي", 3:"إنذار أحمر"};
-const DAY_WORD = ["أخضر","أصفر","برتقالي","أحمر"];
+/* ============ اللغات / Languages ============ */
+const HAZARD_EN = {"أمطار غزيرة":"Heavy rain","فيضانات":"Floods","عاصفة غبارية":"Dust storm","رياح شديدة":"Strong wind",
+  "موجة حارة":"Heat wave","حرارة شديدة":"Extreme heat","صواعق":"Lightning","أخرى":"Other"};
+const FORM_HAZARDS = ["أمطار غزيرة","فيضانات","عاصفة غبارية","رياح شديدة","موجة حارة","صواعق","أخرى"];
 
-/* ============ التخزين المحلي (مع بديل عند عدم توفره) ============ */
+const I18N = {
+ ar:{
+  appTitle:"إنذار الطقس", tabAlerts:"الإنذارات", tabLessons:"الدروس", refresh:"تحديث", add:"إضافة إنذار (تجريبي)", back:"رجوع",
+  langBtn:"English",
+  about:"حول", aboutName:"إنذار الطقس | Weather Alert", version:"النسخة",
+  aboutDesc:"مبادرة توعوية مبنية على نشرات الهيئة العامة للأرصاد الجوية السودانية. هذا التطبيق ليس تطبيقاً رسمياً.",
+  aboutSource:"مصدر الإنذارات", aboutSourceVal:"الهيئة العامة للأرصاد الجوية السودانية",
+  aboutDev:"المطوّر", aboutContact:"للتواصل", whatsapp:"واتساب", call:"اتصال",
+  aboutWarn:"في حالات الطوارئ اتبع دائماً تعليمات السلطات المحلية والجهات الرسمية.",
+  online:"متصل", offline:"بدون إنترنت: تُعرض آخر إنذارات محفوظة", lastUpdate:"آخر تحديث",
+  agoNow:"الآن", agoMin:n=>`قبل ${n} دقيقة`, agoHour:n=>`قبل ${n} ساعة`, agoDay:n=>`قبل ${n} يوم`,
+  levelNames:{1:"إنذار أصفر",2:"إنذار برتقالي",3:"إنذار أحمر"},
+  levels:{1:"كن مستعداً",2:"اتخذ إجراءً",3:"اتخذ التدابير القصوى"},
+  dayWord:["أخضر","أصفر","برتقالي","أحمر"],
+  sampleNotice:"بيانات تجريبية: هذه الإنذارات للتجربة فقط وليست إنذارات حقيقية.",
+  enableMsg:"فعّل التنبيهات ليصلك الإنذار الجديد فور تحديثه.", enableBtn:"تفعيل",
+  blockedMsg:"التنبيهات محظورة. لتفعيلها: إعدادات المتصفح ثم إعدادات الموقع ثم الإشعارات.",
+  staleMsg:d=>`الإنذارات المعروضة آخر ما حُفظ على هاتفك (${d}). قد توجد إنذارات أحدث. اتصل بالإنترنت للتحديث.`,
+  activeAlerts:n=>`إنذارات سارية (${n})`, noActive:"لا توجد إنذارات سارية",
+  noChanges:"لا تغيّرات خطيرة في آخر تحديث.", notLoaded:"لم يُحمَّل أي تحديث بعد. اضغط تحديث وأنت متصل بالإنترنت.",
+  expiredAlerts:"إنذارات منتهية", areas:"المناطق: ", issued:"صدر", expires:"ينتهي", ended:"انتهى",
+  localTag:"محفوظ على هذا الجهاز", del:"حذف",
+  outlookTitle:"حالة الطقس العامة", forecaster:"المناوب", tipsTitle:"نصائح الطقس اليوم", tipsSrc:"من نشرة الهيئة",
+  reviewed:"محتوى مبدئي قيد المراجعة من الجهة المختصة.", noLessons:"لا توجد دروس بعد", noLessonsHint:"اتصل بالإنترنت واضغط تحديث لتحميل الدروس.",
+  minutes:n=>`${n} دقائق`, readTime:n=>`${n} دقائق قراءة`, readTag:"تمت القراءة", newTag:"جديد", general:"عام",
+  formTitle:"إضافة إنذار على هذا الجهاز", fLevel:"درجة الخطورة", fHazard:"نوع الخطر", fTitle:"عنوان الإنذار",
+  fAreas:"المناطق المتأثرة", fAction:"ماذا يفعل الناس؟", fHours:"مدة الصلاحية (بالساعات)",
+  formHint:"يُحفظ هذا الإنذار على هذا الهاتف فقط. الإنذارات الرسمية تأتي من ملف الهيئة.",
+  save:"حفظ", cancel:"إلغاء", fillAll:"أكمل العنوان والمناطق والإجراء المطلوب.",
+  opt:{1:"أصفر: خطورة معتدلة، كن مستعداً",2:"برتقالي: خطورة عالية، اتخذ إجراءً",3:"أحمر: خطورة عالية جداً، اتخذ التدابير القصوى"},
+  notifOnTitle:"التنبيهات مفعّلة", notifOnBody:"سيصلك إشعار عند صدور إنذار جديد.", notSupported:"هذا المتصفح لا يدعم التنبيهات.",
+  testWord:"تجريبي: "
+ },
+ en:{
+  appTitle:"Weather Alert", tabAlerts:"Alerts", tabLessons:"Lessons", refresh:"Refresh", add:"Add alert (test)", back:"Back",
+  langBtn:"العربية",
+  about:"About", aboutName:"Weather Alert | إنذار الطقس", version:"Version",
+  aboutDesc:"An awareness initiative built on the bulletins of the Sudan Meteorological Authority. This is not an official app.",
+  aboutSource:"Source of the alerts", aboutSourceVal:"Sudan Meteorological Authority",
+  aboutDev:"Developer", aboutContact:"Contact", whatsapp:"WhatsApp", call:"Call",
+  aboutWarn:"In an emergency, always follow the instructions of local authorities and official bodies.",
+  online:"Online", offline:"Offline: showing the last saved alerts", lastUpdate:"Last updated",
+  agoNow:"just now", agoMin:n=>`${n} min ago`, agoHour:n=>`${n} h ago`, agoDay:n=>`${n} d ago`,
+  levelNames:{1:"Yellow warning",2:"Orange warning",3:"Red warning"},
+  levels:{1:"Be prepared",2:"Take action",3:"Take extreme measures"},
+  dayWord:["Green","Yellow","Orange","Red"],
+  sampleNotice:"Test data: these alerts are for testing only and are not real warnings.",
+  enableMsg:"Turn on notifications to get new alerts as soon as they are updated.", enableBtn:"Turn on",
+  blockedMsg:"Notifications are blocked. To enable them: browser settings, then site settings, then Notifications.",
+  staleMsg:d=>`These are the alerts last saved on your phone (${d}). Newer alerts may exist. Connect to the internet to update.`,
+  activeAlerts:n=>`Active alerts (${n})`, noActive:"No active alerts",
+  noChanges:"No severe changes in the latest update.", notLoaded:"Nothing has been loaded yet. Tap Refresh while online.",
+  expiredAlerts:"Expired alerts", areas:"Areas: ", issued:"Issued", expires:"Expires", ended:"Ended",
+  localTag:"Saved on this device", del:"Delete",
+  outlookTitle:"General weather outlook", forecaster:"Duty forecaster", tipsTitle:"Today's weather tips", tipsSrc:"From the Authority's bulletin",
+  reviewed:"Draft content, pending review by the responsible authority.", noLessons:"No lessons yet", noLessonsHint:"Connect to the internet and tap Refresh to load the lessons.",
+  minutes:n=>`${n} min`, readTime:n=>`${n} min read`, readTag:"Read", newTag:"New", general:"General",
+  formTitle:"Add an alert on this device", fLevel:"Severity", fHazard:"Hazard type", fTitle:"Alert title",
+  fAreas:"Affected areas", fAction:"What should people do?", fHours:"Valid for (hours)",
+  formHint:"This alert is saved on this phone only. Official alerts come from the Authority's file.",
+  save:"Save", cancel:"Cancel", fillAll:"Please fill in the title, areas and the action required.",
+  opt:{1:"Yellow: moderate danger, be prepared",2:"Orange: high danger, take action",3:"Red: very high danger, take extreme measures"},
+  notifOnTitle:"Notifications are on", notifOnBody:"You will be notified when a new alert is issued.", notSupported:"This browser does not support notifications.",
+  testWord:"Test: "
+ }
+};
+let lang = (store_get("lang") === "en") ? "en" : "ar";
+function store_get(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+const t = k => I18N[lang][k];
+const LOCALE = () => lang === "en" ? "en-GB" : "ar-EG-u-nu-latn";
+
+/* ============ التخزين المحلي / Local storage ============ */
 const mem = {};
 const store = {
   get(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return mem[k] ?? null; } },
@@ -168,19 +250,32 @@ const store = {
 };
 
 const $ = id => document.getElementById(id);
-const fmt = d => new Intl.DateTimeFormat("ar-EG-u-nu-latn",{dateStyle:"medium",timeStyle:"short"}).format(new Date(d));
+const fmt = d => new Intl.DateTimeFormat(LOCALE(),{dateStyle:"medium",timeStyle:"short"}).format(new Date(d));
 const el = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; if(text!==undefined) n.textContent = text; return n; };
+const ed = (tag, cls, text) => { const n = el(tag, cls, text); n.dir = "auto"; return n; };   // نص من البيانات: اتجاهه تلقائي
+const pick = (o, f) => (lang === "en" && o[f+"_en"]) ? o[f+"_en"] : (o[f] || "");
+const hazardText = a => lang === "en" ? (a.hazard_en || HAZARD_EN[a.hazard] || a.hazard || "") : (a.hazard || "");
+const LL = l => (lang === "en" && l.en) ? Object.assign({}, l, l.en) : l;
+const LEVEL_NAMES = () => t("levelNames"), LEVELS = () => t("levels"), DAY_WORD = () => t("dayWord");
 
 function ago(d){
   const m = Math.round((Date.now() - new Date(d).getTime())/60000);
-  if(m < 1) return "الآن";
-  if(m < 60) return `قبل ${m} دقيقة`;
+  if(m < 1) return t("agoNow");
+  if(m < 60) return t("agoMin")(m);
   const h = Math.round(m/60);
-  if(h < 24) return `قبل ${h} ساعة`;
-  return `قبل ${Math.round(h/24)} يوم`;
+  if(h < 24) return t("agoHour")(h);
+  return t("agoDay")(Math.round(h/24));
+}
+function dayLabel(d, firstDate){
+  if(!d.date) return d.label || "";
+  const dt = new Date(d.date + "T12:00:00Z"), en = lang === "en";
+  const wd = new Intl.DateTimeFormat(LOCALE(), {weekday: en ? "short" : "long", timeZone:"UTC"}).format(dt);
+  let s = `${wd} ${dt.getUTCDate()}`;
+  if(firstDate && d.date.slice(0,7) !== firstDate.slice(0,7)) s += " " + new Intl.DateTimeFormat(LOCALE(), {month: en ? "short" : "long", timeZone:"UTC"}).format(dt);
+  return s;
 }
 
-/* ============ البيانات ============ */
+/* ============ البيانات / Data ============ */
 let remote = store.get("remote") || { updated:null, sample:false, alerts:[] };
 let locals = store.get("locals") || [];
 let lessonsData = store.get("lessons") || { updated:null, reviewed:true, lessons:[] };
@@ -213,26 +308,29 @@ function updateStatus(){
   const on = navigator.onLine;
   $("dot").className = "dot" + (on ? "" : " off");
   const last = remote.fetchedAt || remote.updated;
-  const t = last ? ` · آخر تحديث ${ago(last)}` : "";
-  $("statusTxt").textContent = (on ? "متصل" : "بدون إنترنت: تُعرض آخر إنذارات محفوظة") + t;
+  const tt = last ? ` · ${t("lastUpdate")} ${ago(last)}` : "";
+  $("statusTxt").textContent = (on ? t("online") : t("offline")) + tt;
 }
 
-/* ============ التنبيهات ============ */
-const CACHE_NAME = "enzar-v4";
+/* ============ التنبيهات / Notifications ============ */
+const CACHE_NAME = "enzar-v6";
 async function getSeen(){
   try{ const c = await caches.open(CACHE_NAME); const r = await c.match("seen-ids"); return r ? await r.json() : null; }catch(e){ return null; }
 }
 async function setSeen(ids){
   try{ const c = await caches.open(CACHE_NAME); await c.put("seen-ids", new Response(JSON.stringify(ids))); }catch(e){}
 }
+async function saveLangForWorker(){      // يقرؤها الـ service worker ليكتب الإشعار بلغتك
+  try{ const c = await caches.open(CACHE_NAME); await c.put("lang", new Response(lang)); }catch(e){}
+}
 async function showAlert(a){
   const lvl = [1,2,3].includes(+a.level) ? +a.level : 1;
   const opts = {
-    body: `${a.areas || ""}\n${a.action || ""}`,
-    tag: a.id, dir: "rtl", lang: "ar", vibrate: [200,100,200],
+    body: `${pick(a,"areas")}\n${pick(a,"action")}`,
+    tag: a.id, dir: lang === "en" ? "ltr" : "rtl", lang, vibrate: [200,100,200],
     requireInteraction: lvl === 3, data: { url: "./" }
   };
-  const title = `${remote.sample ? "تجريبي: " : ""}${LEVEL_NAMES[lvl]}: ${a.title || ""}`;
+  const title = `${remote.sample ? t("testWord") : ""}${LEVEL_NAMES()[lvl]}: ${pick(a,"title")}`;
   const reg = await navigator.serviceWorker.getRegistration();
   if(reg) await reg.showNotification(title, opts); else new Notification(title, opts);
 }
@@ -247,20 +345,20 @@ async function notifyNew(){
   }
 }
 async function enableNotifications(){
-  if(!("Notification" in window)){ alert("هذا المتصفح لا يدعم التنبيهات."); return; }
+  if(!("Notification" in window)){ alert(t("notSupported")); return; }
   const p = await Notification.requestPermission();
   if(p === "granted"){
     registerPush();
     try{
       const reg = await navigator.serviceWorker.ready;
       if(reg.periodicSync) await reg.periodicSync.register("check-alerts", { minInterval: 60*60*1000 });
-      await reg.showNotification("التنبيهات مفعّلة", { body: "سيصلك إشعار عند صدور إنذار جديد.", dir:"rtl", lang:"ar" });
+      await reg.showNotification(t("notifOnTitle"), { body: t("notifOnBody"), dir: lang === "en" ? "ltr" : "rtl", lang });
     }catch(e){}
   }
   render();
 }
 
-/* ============ إشعارات الدفع (Firebase) ============ */
+/* ============ إشعارات الدفع (Firebase) / Push ============ */
 async function registerPush(){
   const cfg = window.FIREBASE_CONFIG;
   if(!cfg || !cfg.apiKey || cfg.apiKey.startsWith("YOUR_")) return;   // لم يُضبط Firebase بعد
@@ -279,52 +377,55 @@ async function registerPush(){
   }catch(e){ console.warn("push registration failed", e); }
 }
 
-/* ============ العرض ============ */
+/* ============ العرض / Rendering ============ */
 function card(a, expired){
   const lvl = [1,2,3].includes(+a.level) ? +a.level : 1;
   const c = el("article", `alert l${lvl}` + (expired ? " expired" : ""));
   const top = el("div","top");
-  top.append(el("span","lvl", LEVEL_NAMES[lvl] + ": " + LEVELS[lvl]), el("span","hz", a.hazard || ""));
+  top.append(el("span","lvl", LEVEL_NAMES()[lvl] + ": " + LEVELS()[lvl]), ed("span","hz", hazardText(a)));
   const body = el("div","body");
-  body.append(el("h3","", a.title || ""));
-  const r = el("div","row"); r.append(el("b","","المناطق: "), document.createTextNode(a.areas || "")); body.append(r);
+  body.append(ed("h3","", pick(a,"title")));
+  const r = el("div","row"); r.append(el("b","",t("areas")), ed("span","", pick(a,"areas"))); body.append(r);
   if(Array.isArray(a.days) && a.days.length){
     const strip = el("div","days");
+    const first = a.days[0].date;
     a.days.forEach(d => {
       const lv = [0,1,2,3].includes(+d.level) ? +d.level : 0;
       const box = el("div","day d"+lv);
-      box.append(el("span","",d.label || ""), el("b","",DAY_WORD[lv]));
+      box.append(el("span","",dayLabel(d, first)), el("b","",DAY_WORD()[lv]));
       strip.append(box);
     });
     body.append(strip);
   }
-  if(a.action) body.append(el("div","act", a.action));
+  const act = pick(a,"action");
+  if(act) body.append(ed("div","act", act));
   const meta = el("div","meta");
-  meta.append(el("span","", `صدر ${fmt(a.issued)} (${ago(a.issued)})`));
-  meta.append(el("span","", (expired ? "انتهى " : "ينتهي ") + fmt(a.expires)));
+  meta.append(el("span","", `${t("issued")} ${fmt(a.issued)} (${ago(a.issued)})`));
+  meta.append(el("span","", (expired ? t("ended") : t("expires")) + " " + fmt(a.expires)));
   body.append(meta);
   if(a._local){
-    const row = el("div","meta"); row.append(el("span","local","محفوظ على هذا الجهاز"));
-    const del = el("button","link","حذف"); del.onclick = () => { locals = locals.filter(x => x.id !== a.id); store.set("locals", locals); render(); };
+    const row = el("div","meta"); row.append(el("span","local",t("localTag")));
+    const del = el("button","link",t("del")); del.onclick = () => { locals = locals.filter(x => x.id !== a.id); store.set("locals", locals); render(); };
     row.append(del); body.append(row);
   }
   c.append(top, body);
   return c;
 }
 
-function setTab(t){
-  tab = t;
-  $("tabAlerts").setAttribute("aria-selected", t === "alerts");
-  $("tabLessons").setAttribute("aria-selected", t === "lessons");
+function setTab(x){
+  tab = x;
+  $("tabAlerts").setAttribute("aria-selected", x === "alerts");
+  $("tabLessons").setAttribute("aria-selected", x === "lessons");
   window.scrollTo(0,0);
   render();
 }
 $("tabAlerts").onclick = () => setTab("alerts");
 $("tabLessons").onclick = () => setTab("lessons");
 
-function openLesson(l){
-  if(!readIds.includes(l.id)){ readIds.push(l.id); store.set("read", readIds); }
-  $("lCat").textContent = `${l.category || ""} · ${l.minutes || 2} دقائق قراءة`;
+function openLesson(l0){
+  const l = LL(l0);
+  if(!readIds.includes(l0.id)){ readIds.push(l0.id); store.set("read", readIds); }
+  $("lCat").textContent = `${l.category || ""} · ${t("readTime")(l.minutes || 2)}`;
   const art = $("lBody"); art.replaceChildren();
   art.append(el("h2","",l.title || ""));
   (l.body || []).forEach(b => {
@@ -339,14 +440,15 @@ function openLesson(l){
 $("lClose").onclick = () => $("ldlg").close();
 
 function renderTips(main){
-  const t = remote.tips;
-  if(!t || !Array.isArray(t.items) || !t.items.length) return;
-  const age = (Date.now() - new Date((t.date || remote.updated) + (String(t.date||"").length === 10 ? "T12:00:00+02:00" : "")).getTime()) / 86400000;
-  if(age > 4) return;                                   // نصائح قديمة: لا تُعرض
-  main.append(el("h2","sec","نصائح الطقس اليوم"));
+  const tp = remote.tips;
+  if(!tp || !Array.isArray(tp.items) || !tp.items.length) return;
+  const iso = (tp.date && tp.date.length === 10) ? tp.date + "T12:00:00+02:00" : (tp.date || remote.updated);
+  if((Date.now() - new Date(iso).getTime()) / 86400000 > 4) return;     // نصائح قديمة: لا تُعرض
+  const items = (lang === "en" && Array.isArray(tp.items_en) && tp.items_en.length) ? tp.items_en : tp.items;
+  main.append(el("h2","sec",t("tipsTitle")));
   const box = el("div","tips");
-  const ul = el("ul"); t.items.forEach(i => ul.append(el("li","",i))); box.append(ul);
-  box.append(el("div","src","من نشرة الهيئة · " + fmt((t.date && t.date.length === 10) ? t.date + "T12:00:00+02:00" : (t.date || remote.updated))));
+  const ul = el("ul"); items.forEach(i => ul.append(ed("li","",i))); box.append(ul);
+  box.append(el("div","src", t("tipsSrc") + " · " + fmt(iso)));
   main.append(box);
 }
 
@@ -354,33 +456,36 @@ function renderOutlook(main){
   const o = remote.outlook;
   if(!o || !o.text) return;
   if((Date.now() - new Date(o.issued || remote.updated).getTime()) / 86400000 > 4) return;   // فقرة قديمة: لا تُعرض
-  main.append(el("h2","sec","حالة الطقس العامة"));
+  main.append(el("h2","sec",t("outlookTitle")));
   const box = el("div","tips outlook");
-  o.text.split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(line => box.append(el("p","",line)));
-  box.append(el("div","src", (o.forecaster ? "المناوب: " + o.forecaster + " · " : "") + fmt(o.issued || remote.updated)));
+  pick(o,"text").split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(line => box.append(ed("p","",line)));
+  const src = el("div","src");
+  if(o.forecaster){ src.append(document.createTextNode(t("forecaster") + ": "), el("bdi","",o.forecaster), document.createTextNode(" · ")); }
+  src.append(document.createTextNode(fmt(o.issued || remote.updated)));
+  box.append(src);
   main.append(box);
 }
 
 function renderLessons(main){
   renderTips(main);
-  const list = lessonsData.lessons;
-  if(!lessonsData.reviewed) main.append(el("div","notice","محتوى مبدئي قيد المراجعة من الجهة المختصة."));
+  const list = lessonsData.lessons.map(l => ({ id:l.id, ...LL(l) }));
+  if(!lessonsData.reviewed) main.append(el("div","notice",t("reviewed")));
   if(!list.length){
     const e = el("div","empty");
-    e.append(el("div","big","لا توجد دروس بعد"), el("div","","اتصل بالإنترنت واضغط تحديث لتحميل الدروس."));
+    e.append(el("div","big",t("noLessons")), el("div","",t("noLessonsHint")));
     main.append(e); return;
   }
-  const cats = [...new Set(list.map(l => l.category || "عام"))];
+  const cats = [...new Set(list.map(l => l.category || t("general")))];
   cats.forEach(c => {
     main.append(el("h2","sec",c));
-    list.filter(l => (l.category || "عام") === c).forEach(l => {
+    list.filter(l => (l.category || t("general")) === c).forEach(l => {
       const b = el("button","lesson");
       b.append(el("h3","",l.title), el("p","",l.summary || ""));
       const m = el("div","m");
-      m.append(el("span","",`${l.minutes || 2} دقائق`));
-      m.append(readIds.includes(l.id) ? el("span","tag-read","تمت القراءة") : el("span","tag-new","جديد"));
+      m.append(el("span","",t("minutes")(l.minutes || 2)));
+      m.append(readIds.includes(l.id) ? el("span","tag-read",t("readTag")) : el("span","tag-new",t("newTag")));
       b.append(m);
-      b.onclick = () => openLesson(l);
+      b.onclick = () => openLesson(lessonsData.lessons.find(x => x.id === l.id));
       main.append(b);
     });
   });
@@ -388,22 +493,22 @@ function renderLessons(main){
 
 function render(){
   const unread = lessonsData.lessons.filter(l => !readIds.includes(l.id)).length;
-  $("tabLessons").replaceChildren(document.createTextNode("الدروس"));
+  $("tabLessons").replaceChildren(document.createTextNode(t("tabLessons")));
   if(unread) $("tabLessons").append(el("span","badge",String(unread)));
   $("addBtn").hidden = tab !== "alerts";
   const main = $("main"); main.replaceChildren();
   if(tab === "lessons"){ renderLessons(main); updateStatus(); return; }
-  if(remote.sample) main.append(el("div","notice","بيانات تجريبية: هذه الإنذارات للتجربة فقط وليست إنذارات حقيقية."));
+  if(remote.sample) main.append(el("div","notice",t("sampleNotice")));
   if("Notification" in window && Notification.permission === "default"){
     const b = el("div","enable");
-    b.append(el("span","","فعّل التنبيهات ليصلك الإنذار الجديد فور تحديثه."));
-    const bt = el("button","btn","تفعيل"); bt.onclick = enableNotifications; b.append(bt);
+    b.append(el("span","",t("enableMsg")));
+    const bt = el("button","btn",t("enableBtn")); bt.onclick = enableNotifications; b.append(bt);
     main.append(b);
   }else if("Notification" in window && Notification.permission === "denied"){
-    main.append(el("div","stale","التنبيهات محظورة. لتفعيلها: إعدادات المتصفح ثم إعدادات الموقع ثم الإشعارات."));
+    main.append(el("div","stale",t("blockedMsg")));
   }
   if(!navigator.onLine && remote.updated){
-    main.append(el("div","stale",`الإنذارات المعروضة آخر ما حُفظ على هاتفك (${fmt(remote.fetchedAt || remote.updated)}). قد توجد إنذارات أحدث. اتصل بالإنترنت للتحديث.`));
+    main.append(el("div","stale", t("staleMsg")(fmt(remote.fetchedAt || remote.updated))));
   }
   const all = [...remote.alerts, ...locals.map(x => ({...x, _local:true}))]
     .sort((a,b) => (b.level - a.level) || (new Date(b.issued) - new Date(a.issued)));
@@ -412,30 +517,78 @@ function render(){
   const old = all.filter(a => new Date(a.expires).getTime() <= now);
 
   if(active.length){
-    main.append(el("h2","sec",`إنذارات سارية (${active.length})`));
+    main.append(el("h2","sec",t("activeAlerts")(active.length)));
     active.forEach(a => main.append(card(a,false)));
   }else{
     const e = el("div","empty");
-    e.append(el("div","big","لا توجد إنذارات سارية"), el("div","", remote.updated ? "لا تغيّرات خطيرة في آخر تحديث." : "لم يُحمَّل أي تحديث بعد. اضغط تحديث وأنت متصل بالإنترنت."));
+    e.append(el("div","big",t("noActive")), el("div","", remote.updated ? t("noChanges") : t("notLoaded")));
     main.append(e);
   }
   renderOutlook(main);
   if(old.length){
-    main.append(el("h2","sec","إنذارات منتهية"));
+    main.append(el("h2","sec",t("expiredAlerts")));
     old.slice(0,10).forEach(a => main.append(card(a,true)));
   }
   updateStatus();
 }
 
-/* ============ إضافة إنذار محلي ============ */
+/* ============ حول التطبيق / About ============ */
+const APP_VERSION = "1.0";
+const DEV_NAME = "Elnzer Eshak Haroon Abdo";
+const DEV_PHONE_INTL = "249909108222";          // بدون + وبدون الصفر بعد رمز الدولة
+const DEV_PHONE_SHOW = "+249 909 108 222";
+function openAbout(){
+  const b = $("aBody"); b.replaceChildren();
+  b.append(el("h2","",t("aboutName")), el("p","",t("aboutDesc")));
+  const dl = el("dl");
+  const add = (k, v) => { dl.append(el("dt","",k)); const dd = el("dd"); if(typeof v === "string") dd.textContent = v; else dd.append(v); dl.append(dd); };
+  add(t("aboutSource"), t("aboutSourceVal"));
+  add(t("aboutDev"), DEV_NAME);
+  const ph = el("bdi","",DEV_PHONE_SHOW);
+  add(t("aboutContact"), ph);
+  const links = el("div","links");
+  const wa = el("a","",t("whatsapp")); wa.href = "https://wa.me/" + DEV_PHONE_INTL; wa.target = "_blank"; wa.rel = "noopener";
+  const tel = el("a","",t("call")); tel.href = "tel:+" + DEV_PHONE_INTL;
+  links.append(wa, tel);
+  dl.append(links);
+  add(t("version"), APP_VERSION);
+  b.append(dl, el("div","warn",t("aboutWarn")));
+  $("adlg").showModal();
+}
+$("aboutBtn").onclick = openAbout;
+$("aClose").onclick = () => $("adlg").close();
+
+/* ============ تطبيق اللغة / Apply language ============ */
+function buildFormOptions(){
+  const lv = $("fLevel"), hz = $("fHazard");
+  const keepL = lv.value, keepH = hz.value;
+  lv.replaceChildren(); hz.replaceChildren();
+  [1,2,3].forEach(n => { const o = el("option","",t("opt")[n]); o.value = n; lv.append(o); });
+  FORM_HAZARDS.forEach(h => { const o = el("option","", lang === "en" ? HAZARD_EN[h] : h); o.value = h; hz.append(o); });
+  if(keepL) lv.value = keepL; if(keepH) hz.value = keepH;
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = t(n.dataset.i18n); });
+  $("langBtn").textContent = t("langBtn");
+  $("langBtn").setAttribute("aria-label", lang === "en" ? "التبديل إلى العربية" : "Switch to English");
+  buildFormOptions();
+  saveLangForWorker();
+  render();
+}
+$("langBtn").onclick = () => { lang = lang === "en" ? "ar" : "en"; store.set("lang", lang); applyLang(); };
+
+/* ============ إضافة إنذار محلي / Add a local alert ============ */
 $("addBtn").onclick = () => $("dlg").showModal();
 $("cancelBtn").onclick = () => $("dlg").close();
 $("saveBtn").onclick = () => {
   const title = $("fTitle").value.trim(), areas = $("fAreas").value.trim(), action = $("fAction").value.trim();
-  if(!title || !areas || !action){ alert("أكمل العنوان والمناطق والإجراء المطلوب."); return; }
+  if(!title || !areas || !action){ alert(t("fillAll")); return; }
   const hours = Math.min(168, Math.max(1, +$("fHours").value || 24));
-  const now = new Date();
-  locals.push({ id:"L"+now.getTime(), level:+$("fLevel").value, hazard:$("fHazard").value, title, areas, action,
+  const now = new Date(), hz = $("fHazard").value;
+  locals.push({ id:"L"+now.getTime(), level:+$("fLevel").value, hazard:hz, hazard_en:HAZARD_EN[hz], title, areas, action,
     issued: now.toISOString(), expires: new Date(now.getTime()+hours*3600000).toISOString() });
   store.set("locals", locals);
   ["fTitle","fAreas","fAction"].forEach(i => $(i).value = "");
@@ -447,7 +600,7 @@ addEventListener("online", refresh);
 addEventListener("offline", render);
 setInterval(render, 60000);
 
-render();
+applyLang();
 refresh().then(registerPush);
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.type === "refresh") refresh(); });
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){

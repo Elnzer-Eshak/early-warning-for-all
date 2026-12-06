@@ -1,6 +1,10 @@
-const CACHE = "enzar-v4";
+const CACHE = "enzar-v6";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "lessons.json", "firebase-config.js"];
-const LEVEL_NAMES = {1:"إنذار أصفر", 2:"إنذار برتقالي", 3:"إنذار أحمر"};
+const LEVEL_NAMES = {
+  ar: {1:"إنذار أصفر", 2:"إنذار برتقالي", 3:"إنذار أحمر"},
+  en: {1:"Yellow warning", 2:"Orange warning", 3:"Red warning"}
+};
+const HAZARD_EN = {"أمطار غزيرة":"Heavy rain","فيضانات":"Floods","عاصفة غبارية":"Dust storm","رياح شديدة":"Strong wind","موجة حارة":"Heat wave","حرارة شديدة":"Extreme heat","صواعق":"Lightning"};
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,20 +21,18 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
 
-  // الإنذارات: الشبكة أولاً، وإن فشلت نستخدم آخر نسخة محفوظة
-  if (url.pathname.endsWith("alerts.json") || url.pathname.endsWith("lessons.json")) {
-    const key = url.pathname.split("/").pop();
-    e.respondWith(
-      fetch(e.request).then(r => {
-        const copy = r.clone();
-        caches.open(CACHE).then(c => c.put(key, copy));
-        return r;
-      }).catch(() => caches.match(key))
-    );
-    return;
-  }
-
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+  // الشبكة أولاً (حتى يصل أي تحديث فوراً)، وإن تأخرت أو انقطعت نستخدم آخر نسخة محفوظة
+  const isData = /\/(alerts|lessons)\.json$/.test(url.pathname);
+  const key = isData ? url.pathname.split("/").pop() : e.request;
+  const net = fetch(e.request).then(r => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
+    return r;
+  });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(
+    Promise.race([net.catch(() => null), new Promise(res => setTimeout(() => res(null), isData ? 6000 : 3000))])
+      .then(r => r || caches.match(key).then(hit => hit || net))
+  );
 });
 
 /* ===== فحص دوري في الخلفية (يعمل على Chrome أندرويد عند تثبيت التطبيق، وغير مضمون التوقيت) ===== */
@@ -53,11 +55,20 @@ async function checkAlerts() {
   } catch (err) { /* لا إنترنت: نحاول في المرة القادمة */ }
 }
 
-function notify(a, sample) {
+async function getLang() {
+  try { const c = await caches.open(CACHE); const r = await c.match("lang"); return r && (await r.text()) === "en" ? "en" : "ar"; }
+  catch (e) { return "ar"; }
+}
+
+async function notify(a, sample) {
+  const lang = await getLang(), en = lang === "en";
   const lvl = [1,2,3].includes(+a.level) ? +a.level : 1;
+  const pick = f => (en && a[f + "_en"]) ? a[f + "_en"] : (a[f] || "");
+  const title = en && !a.title_en && HAZARD_EN[a.hazard] ? HAZARD_EN[a.hazard] + " expected" : pick("title");
   return self.registration.showNotification(
-    `${sample ? "تجريبي: " : ""}${LEVEL_NAMES[lvl]}: ${a.title || ""}`,
-    { body: `${a.areas || ""}\n${a.action || ""}`, tag: a.id, dir: "rtl", lang: "ar",
+    `${sample ? (en ? "Test: " : "تجريبي: ") : ""}${LEVEL_NAMES[lang][lvl]}: ${title}`,
+    { body: `${pick("areas")}
+${pick("action")}`, tag: a.id, dir: en ? "ltr" : "rtl", lang,
       vibrate: [200,100,200], requireInteraction: lvl === 3, data: { url: "./" } }
   );
 }
@@ -72,7 +83,7 @@ self.addEventListener("push", e => {
       await markSeen(d.id);
       await notify(d, d.sample === "1");
     } else {
-      await self.registration.showNotification(d.title || "إنذار جديد", {
+      await self.registration.showNotification(d.title || "إنذار جديد | New alert", {
         body: d.body || "", dir: "rtl", lang: "ar", vibrate: [200,100,200], data: { url: "./" }
       });
     }
